@@ -1,0 +1,623 @@
+1.
+MariaDB [(none)]> create database MovieCo;
+Query OK, 1 row affected (0.035 sec)
+
+MariaDB [(none)]> use MovieCo;
+Database changed
+MariaDB [MovieCo]> create table Membership( Mem_Num INT PRIMARY KEY, Mem_Fname VARCHAR(50), Mem_Lname VARCHAR(50), Mem_Street VARCHAR(100), Mem_City VARCHAR(50), Mem_State CHAR(2), Mem_Zip VARCHAR(5), Mem_Balance INT);
+Query OK, 0 rows affected (0.151 sec)
+
+MariaDB [MovieCo]> SHOW TABLES;
++-------------------+
+| Tables_in_movieco |
++-------------------+
+| membership        |
++-------------------+
+1 row in set (0.020 sec)
+
+B)
+MariaDB [MovieCo]> DESCRIBE MEMBERSHIP;
++-------------+--------------+------+-----+---------+-------+
+| Field       | Type         | Null | Key | Default | Extra |
++-------------+--------------+------+-----+---------+-------+
+| Mem_Num     | int(11)      | NO   | PRI | NULL    |       |
+| Mem_Fname   | varchar(50)  | YES  |     | NULL    |       |
+| Mem_Lname   | varchar(50)  | YES  |     | NULL    |       |
+| Mem_Street  | varchar(100) | YES  |     | NULL    |       |
+| Mem_City    | varchar(50)  | YES  |     | NULL    |       |
+| Mem_State   | char(2)      | YES  |     | NULL    |       |
+| Mem_Zip     | varchar(5)   | YES  |     | NULL    |       |
+| Mem_Balance | int(11)      | YES  |     | NULL    |       |
++-------------+--------------+------+-----+---------+-------+
+8 rows in set (0.048 sec)
+
+C)
+MariaDB [MovieCo]> CREATE TABLE RENTAL(Rent_Num INT PRIMARY KEY,Rent_Date VARCHAR(20),Mem_Num INT,FOREIGN KEY (MEM_NUM) REFERENCES Membership(Mem_Num));
+Query OK, 0 rows affected (0.050 sec)
+
+MariaDB [MovieCo]> describe rental;
++-----------+-------------+------+-----+---------+-------+
+| Field     | Type        | Null | Key | Default | Extra |
++-----------+-------------+------+-----+---------+-------+
+| Rent_Num  | int(11)     | NO   | PRI | NULL    |       |
+| Rent_Date | varchar(20) | YES  |     | NULL    |       |
+| Mem_Num   | int(11)     | YES  | MUL | NULL    |       |
++-----------+-------------+------+-----+---------+-------+
+3 rows in set (0.035 sec)
+
+MariaDB [MovieCo]> CREATE TABLE PRICE( Price_Code INT PRIMARY KEY, Price_Description VARCHAR(30), Price_Rentfee DECIMAL(5,2), Price_Dailylatefee DECIMAL(5,2));
+Query OK, 0 rows affected (0.043 sec)
+
+MariaDB [MovieCo]> DESCRIBE PRICE;
++--------------------+--------------+------+-----+---------+-------+
+| Field              | Type         | Null | Key | Default | Extra |
++--------------------+--------------+------+-----+---------+-------+
+| Price_Code         | int(11)      | NO   | PRI | NULL    |       |
+| Price_Description  | varchar(30)  | YES  |     | NULL    |       |
+| Price_Rentfee      | decimal(5,2) | YES  |     | NULL    |       |
+| Price_Dailylatefee | decimal(5,2) | YES  |     | NULL    |       |
++--------------------+--------------+------+-----+---------+-------+
+4 rows in set (0.038 sec)
+
+MariaDB [MovieCo]> CREATE TABLE MOVIE(Movie_Num INT PRIMARY KEY, Movie_Title VARCHAR(50), Movie_Year INT,Movie_Cost DECIMAL(4,2),Movie_Genre VARCHAR(6),Price_Code INT);
+Query OK, 0 rows affected (0.043 sec)
+
+MariaDB [MovieCo]> DESCRIBE MOVIE;
++-------------+--------------+------+-----+---------+-------+
+| Field       | Type         | Null | Key | Default | Extra |
++-------------+--------------+------+-----+---------+-------+
+| Movie_Num   | int(11)      | NO   | PRI | NULL    |       |
+| Movie_Title | varchar(50)  | YES  |     | NULL    |       |
+| Movie_Year  | int(11)      | YES  |     | NULL    |       |
+| Movie_Cost  | decimal(4,2) | YES  |     | NULL    |       |
+| Movie_Genre | varchar(6)   | YES  |     | NULL    |       |
+| Price_Code  | int(11)      | YES  |     | NULL    |       |
++-------------+--------------+------+-----+---------+-------+
+
+D)
+MariaDB [MovieCo]> CREATE TABLE VIDEO(Vid_Num INT PRIMARY KEY,Vid_Indate DATE,Movie_Num INT,FOREIGN KEY (Movie_Num) REFERENCES MOVIE(Movie_Num));
+Query OK, 0 rows affected (0.045 sec)
+
+MariaDB [MovieCo]> describe  video;
++------------+---------+------+-----+---------+-------+
+| Field      | Type    | Null | Key | Default | Extra |
++------------+---------+------+-----+---------+-------+
+| Vid_Num    | int(11) | NO   | PRI | NULL    |       |
+| Vid_Indate | date    | YES  |     | NULL    |       |
+| Movie_Num  | int(11) | YES  | MUL | NULL    |       |
++------------+---------+------+-----+---------+-------+
+3 rows in set (0.039 sec)
+
+E)
+MariaDB [MovieCo]> CREATE TABLE DETAILRENTAL(Rent_Num INT,Vid_Num INT, Detail_Fee DECIMAL(2,1), Detail_Duedate DATE, Detail_Returndate DATE, Detail_Dailylatefee INT,PRIMARY KEY(Rent_Num,Vid_Num),FOREIGN KEY (Rent_Num) REFERENCES RENTAL(Rent_Num), FOREIGN KEY (Vid_Num) REFERENCES VIDEO(Vid_Num));
+Query OK, 0 rows affected (0.051 sec)
+
+MariaDB [MovieCo]> describe detailrental;
++---------------------+--------------+------+-----+---------+-------+
+| Field               | Type         | Null | Key | Default | Extra |
++---------------------+--------------+------+-----+---------+-------+
+| Rent_Num            | int(11)      | NO   | PRI | NULL    |       |
+| Vid_Num             | int(11)      | NO   | PRI | NULL    |       |
+| Detail_Fee          | decimal(2,1) | YES  |     | NULL    |       |
+| Detail_Duedate      | date         | YES  |     | NULL    |       |
+| Detail_Returndate   | date         | YES  |     | NULL    |       |
+| Detail_Dailylatefee | int(11)      | YES  |     | NULL    |       |
++---------------------+--------------+------+-----+---------+-------+
+6 rows in set (0.006 sec)
+
+F)
+MariaDB [MovieCo]> show tables;
++-------------------+
+| Tables_in_movieco |
++-------------------+
+| detailrental      |
+| membership        |
+| movie             |
+| price             |
+| rental            |
+| video             |
++-------------------+
+6 rows in set (0.005 sec)
+
+
+
+2.
+A) MariaDB [movieco]> SELECT * FROM PRICE;
++------------+-------------------+---------------+--------------------+
+| Price_Code | Price_Description | Price_Rentfee | Price_Dailylatefee |
++------------+-------------------+---------------+--------------------+
+|          1 | Standard          |          3.00 |               1.00 |
+|          2 | New Release       |          4.50 |               3.00 |
+|          3 | Discount          |          2.50 |               1.00 |
+|          4 | Weekly Special    |          2.00 |               0.50 |
++------------+-------------------+---------------+--------------------+
+4 rows in set (0.026 sec)
+
+B)
+MariaDB [movieco]> SELECT * FROM MOVIE;
++-----------+----------------------------+------------+------------+-------------+------------+
+| Movie_Num | MOVIE_TITLE                | Movie_Year | Movie_Cost | Movie_Genre | Price_Code |
++-----------+----------------------------+------------+------------+-------------+------------+
+|      1234 | The Cesar Family Christmas |       2014 |      39.95 | FAMILY      |          2 |
+|      1235 | Smokey Mountain Wildlife   |       2011 |      59.95 | ACTION      |          3 |
+|      1236 | Richard Goodhope           |       2015 |      59.95 | DRAMA       |          2 |
+|      1237 | Beatnik Fever              |       2014 |      29.95 | COMEDY      |          2 |
+|      1238 | Constant Companion         |       2015 |      89.95 | DRAMA       |       NULL |
+|      1239 | Where Hope Dies            |       2005 |      25.49 | DRAMA       |          3 |
+|      1245 | Time to Burn               |       2010 |      45.49 | ACTION      |          3 |
+|      1246 | What He Doesn't Know       |       2013 |      58.29 | COMEDY      |          1 |
++-----------+----------------------------+------------+------------+-------------+------------+
+8 rows in set (0.026 sec)
+
+C)
+MariaDB [movieco]> SELECT * FROM VIDEO;
++---------+------------+-----------+
+| Vid_Num | Vid_Indate | Movie_Num |
++---------+------------+-----------+
+|   34341 | 2014-01-22 |      1235 |
+|   34342 | 2014-01-22 |      1235 |
+|   34366 | 2016-03-02 |      1236 |
+|   34367 | 2016-03-02 |      1236 |
+|   34368 | 2016-03-02 |      1236 |
+|   34369 | 2016-03-02 |      1236 |
+|   44392 | 2015-10-21 |      1237 |
+|   44397 | 2015-10-21 |      1237 |
+|   54321 | 2015-06-18 |      1234 |
+|   54324 | 2015-06-18 |      1234 |
+|   54325 | 2015-06-18 |      1234 |
+|   59237 | 2016-02-14 |      1237 |
+|   61353 | 2013-01-28 |      1245 |
+|   61354 | 2013-01-28 |      1245 |
+|   61367 | 2015-07-30 |      1246 |
+|   61369 | 2015-07-30 |      1246 |
+|   61388 | 2014-01-25 |      1239 |
++---------+------------+-----------+
+17 rows in set (0.029 sec)
+
+D)
+
+MariaDB [movieco]> SELECT * FROM RENTAL;
++----------+------------+---------+
+| Rent_Num | Rent_Date  | Mem_Num |
++----------+------------+---------+
+|     1001 | 2016-03-01 |     103 |
+|     1002 | 2016-03-01 |     105 |
+|     1003 | 2016-03-02 |     102 |
+|     1004 | 2016-03-02 |     110 |
+|     1005 | 2016-03-02 |     111 |
+|     1006 | 2016-03-02 |     107 |
+|     1007 | 2016-03-02 |     104 |
+|     1008 | 2016-03-03 |     105 |
+|     1009 | 2016-03-03 |     111 |
++----------+------------+---------+
+9 rows in set (0.002 sec)
+
+E)
+MariaDB [movieco]> SELECT * FROM DETAILRENTAL;
++----------+---------+------------+----------------+-------------------+---------------------+
+| Rent_Num | Vid_Num | Detail_Fee | Detail_Duedate | Detail_Returndate | Detail_Dailylatefee |
++----------+---------+------------+----------------+-------------------+---------------------+
+|     1001 |   34342 |        2.0 | 2016-03-04     | 2016-03-02        |                NULL |
+|     1001 |   34366 |        3.5 | 2016-03-04     | 2016-03-02        |                   3 |
+|     1001 |   61353 |        2.0 | 2016-03-04     | 2016-03-03        |                   1 |
+|     1002 |   59237 |        3.5 | 2016-03-04     | 2016-03-04        |                   3 |
+|     1003 |   54325 |        3.5 | 2016-03-04     | 2016-03-09        |                   3 |
+|     1003 |   61369 |        2.0 | 2016-03-06     | 2016-03-09        |                   1 |
+|     1003 |   61388 |        0.0 | 2016-03-06     | 2016-03-09        |                   1 |
+|     1004 |   34341 |        2.0 | 2016-03-07     | 2016-03-07        |                   1 |
+|     1004 |   34367 |        3.5 | 2016-03-05     | 2016-03-07        |                   3 |
+|     1004 |   44392 |        3.5 | 2016-03-05     | 2016-03-07        |                   3 |
+|     1005 |   34342 |        2.0 | 2016-03-07     | 2016-03-05        |                   1 |
+|     1005 |   44397 |        3.5 | 2016-03-05     | 2016-03-05        |                   3 |
+|     1006 |   34366 |        3.5 | 2016-03-05     | 2016-03-04        |                   3 |
+|     1006 |   61367 |        2.0 | 2016-03-07     | NULL              |                   1 |
+|     1007 |   34368 |        3.5 | 2016-03-05     | NULL              |                   3 |
+|     1008 |   34369 |        3.5 | 2016-03-05     | 2016-03-05        |                   3 |
+|     1009 |   54324 |        3.5 | 2016-03-05     | NULL              |                   3 |
++----------+---------+------------+----------------+-------------------+---------------------+
+17 rows in set (0.010 sec)
+
+F)
+MariaDB [movieco]> SELECT * FROM MEMBERSHIP;
++---------+-----------+-----------+-------------------------+--------------+-----------+---------+-------------+
+| Mem_Num | Mem_Fname | Mem_Lname | Mem_Street              | Mem_City     | Mem_State | Mem_Zip | Mem_Balance |
++---------+-----------+-----------+-------------------------+--------------+-----------+---------+-------------+
+|     102 | Tami      | Dawson    | 2632 Takli Circle       | Norene       | TN        | 37136   |          11 |
+|     103 | Curt      | Knight    | 4025 Cornell Court      | Flatgap      | KY        | 41219   |           6 |
+|     104 | Jamal     | Melendez  | 788 East 145th Avenue   | Quebeck      | TN        | 38579   |           0 |
+|     105 | Iva       | Mcclain   | 6045 Musket Ball Circle | Summit       | KY        | 42783   |          15 |
+|     106 | Miranda   | Parks     | 4469 Maxwell Place      | Germantown   | TN        | 38183   |           0 |
+|     107 | Rosario   | Elliott   | 7578 Danner Avenue      | Columbia     | TN        | 38402   |           5 |
+|     108 | Mattie    | Guy       | 4390 Evergreen Street   | Lily         | KY        | 40740   |           0 |
+|     109 | Clint     | Ochoa     | 1711 Elm Street         | Greeneville  | TN        | 37745   |          10 |
+|     110 | Lewis     | Rosales   | 4524 Southwind Circle   | Counce       | TN        | 38326   |           0 |
+|     111 | Stacy     | Mann      | 2789 East Cook Avenue   | Murfreesboro | TN        | 37132   |           8 |
+|     112 | Luis      | Trujillo  | 7267 Melvin Avenue      | Heiskell     | TN        | 37754   |           3 |
+|     113 | Minnie    | Gonzales  | 6430 Vasili Drive       | Williston    | TN        | 38076   |           0 |
++---------+-----------+-----------+-------------------------+--------------+-----------+---------+-------------+
+12 rows in set (0.027 sec)
+
+
+3.
+BEFORE
+MariaDB [movieco]> SELECT MOVIE_NUM, MOVIE_TITLE, MOVIE_YEAR FROM MOVIE WHERE MOVIE_NUM = 1245;
++-----------+--------------+------------+
+| MOVIE_NUM | MOVIE_TITLE  | MOVIE_YEAR |
++-----------+--------------+------------+
+|      1245 | Time to Burn |       2013 |
++-----------+--------------+------------+
+1 row in set (0.027 sec)
+
+AFTER
+MariaDB [movieco]> UPDATE MOVIE SET MOVIE_YEAR = 2010 WHERE MOVIE_NUM = 1245;
+Query OK, 1 row affected (0.032 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [movieco]> SELECT MOVIE_NUM, MOVIE_TITLE, MOVIE_YEAR FROM MOVIE WHERE MOVIE_NUM = 1245;
++-----------+--------------+------------+
+| MOVIE_NUM | MOVIE_TITLE  | MOVIE_YEAR |
++-----------+--------------+------------+
+|      1245 | Time to Burn |       2010 |
++-----------+--------------+------------+
+1 row in set (0.001 sec)
+
+4.
+BEFORE
+MariaDB [movieco]> SELECT MOVIE.PRICE_CODE, MOVIE_GENRE FROM MOVIE INNER JOIN PRICE ON MOVIE.PRICE_CODE=PRICE.PRICE_CODE WHERE MOVIE_GENRE = 'ACTION';
++------------+-------------+
+| PRICE_CODE | MOVIE_GENRE |
++------------+-------------+
+|          1 | ACTION      |
+|          1 | ACTION      |
++------------+-------------+
+2 rows in set (0.036 sec)
+
+AFTER
+
+MariaDB [movieco]> UPDATE MOVIE SET MOVIE.PRICE_CODE=3 WHERE MOVIE_GENRE='ACTION';
+Query OK, 0 rows affected (0.030 sec)
+Rows matched: 2  Changed: 0  Warnings: 0
+
+MariaDB [movieco]> SELECT MOVIE.PRICE_CODE, MOVIE_GENRE FROM MOVIE WHERE MOVIE_GENRE = 'ACTION';
++------------+-------------+
+| PRICE_CODE | MOVIE_GENRE |
++------------+-------------+
+|          3 | ACTION      |
+|          3 | ACTION      |
++------------+-------------+
+2 rows in set (0.001 sec)
+
+5.
+BEFORE
+
+MariaDB [movieco]> SELECT PRICE_CODE,PRICE_DESCRIPTION,PRICE_RENTFEE FROM PRICE;
++------------+-------------------+---------------+
+| PRICE_CODE | PRICE_DESCRIPTION | PRICE_RENTFEE |
++------------+-------------------+---------------+
+|          1 | Standard          |          2.50 |
+|          2 | New Release       |          4.00 |
+|          3 | Discount          |          2.00 |
+|          4 | Weekly Special    |          1.50 |
++------------+-------------------+---------------+
+4 rows in set (0.002 sec)
+
+AFTER
+MariaDB [movieco]> SELECT PRICE_CODE,PRICE_DESCRIPTION,PRICE_RENTFEE FROM PRICE;
++------------+-------------------+---------------+
+| PRICE_CODE | PRICE_DESCRIPTION | PRICE_RENTFEE |
++------------+-------------------+---------------+
+|          1 | Standard          |          3.00 |
+|          2 | New Release       |          4.50 |
+|          3 | Discount          |          2.50 |
+|          4 | Weekly Special    |          2.00 |
++------------+-------------------+---------------+
+4 rows in set (0.001 sec)
+
+
+6.
+MariaDB [movieco]> SELECT MOVIE_TITLE,MOVIE_YEAR,MOVIE_GENRE FROM MOVIE;
++----------------------------+------------+-------------+
+| MOVIE_TITLE                | MOVIE_YEAR | MOVIE_GENRE |
++----------------------------+------------+-------------+
+| The Cesar Family Christmas |       2014 | FAMILY      |
+| Smokey Mountain Wildlife   |       2011 | ACTION      |
+| Richard Goodhope           |       2015 | DRAMA       |
+| Beatnik Fever              |       2014 | COMEDY      |
+| Constant Companion         |       2015 | DRAMA       |
+| Where Hope Dies            |       2005 | DRAMA       |
+| Time to Burn               |       2013 | ACTION      |
+| What He Doesn't Know       |       2013 | COMEDY      |
++----------------------------+------------+-------------+
+8 rows in set (0.001 sec)
+
+
+7.
+MariaDB [movieco]> SELECT MOVIE_YEAR,MOVIE_TITLE,MOVIE_COST FROM MOVIE ORDER BY MOVIE_YEAR DESC;
++------------+----------------------------+------------+
+| MOVIE_YEAR | MOVIE_TITLE                | MOVIE_COST |
++------------+----------------------------+------------+
+|       2015 | Richard Goodhope           |      59.95 |
+|       2015 | Constant Companion         |      89.95 |
+|       2014 | The Cesar Family Christmas |      39.95 |
+|       2014 | Beatnik Fever              |      29.95 |
+|       2013 | Time to Burn               |      45.49 |
+|       2013 | What He Doesn't Know       |      58.29 |
+|       2011 | Smokey Mountain Wildlife   |      59.95 |
+|       2005 | Where Hope Dies            |      25.49 |
++------------+----------------------------+------------+
+8 rows in set (0.027 sec)
+
+8.
+ear 'ASC MOVIE_YEAR DESC' at line 1
+MariaDB [movieco]> SELECT MOVIE_TITLE,MOVIE_YEAR,MOVIE_GENRE FROM MOVIE ORDER BY MOVIE_GENRE ASC, MOVIE_YEAR DESC;
++----------------------------+------------+-------------+
+| MOVIE_TITLE                | MOVIE_YEAR | MOVIE_GENRE |
++----------------------------+------------+-------------+
+| Time to Burn               |       2013 | ACTION      |
+| Smokey Mountain Wildlife   |       2011 | ACTION      |
+| Beatnik Fever              |       2014 | COMEDY      |
+| What He Doesn't Know       |       2013 | COMEDY      |
+| Richard Goodhope           |       2015 | DRAMA       |
+| Constant Companion         |       2015 | DRAMA       |
+| Where Hope Dies            |       2005 | DRAMA       |
+| The Cesar Family Christmas |       2014 | FAMILY      |
++----------------------------+------------+-------------+
+8 rows in set (0.042 sec)
+
+9.
+MariaDB [movieco]> SELECT MOVIE_NUM,MOVIE_TITLE,MOVIE.PRICE_CODE FROM MOVIE INNER JOIN PRICE ON MOVIE.PRICE_CODE=PRICE.PRICE_CODE WHERE MOVIE_TITLE LIKE 'R%';
++-----------+------------------+------------+
+| MOVIE_NUM | MOVIE_TITLE      | PRICE_CODE |
++-----------+------------------+------------+
+|      1236 | Richard Goodhope |          2 |
++-----------+------------------+------------+
+1 row in set (0.004 sec)
+
+10.
+MariaDB [movieco]> SELECT MOVIE_TITLE, MOVIE_YEAR, MOVIE_COST FROM MOVIE WHERE UPPER(MOVIE_TITLE LIKE '%hope%') ORDER BY MOVIE_TITLE ASC;
++------------------+------------+------------+
+| MOVIE_TITLE      | MOVIE_YEAR | MOVIE_COST |
++------------------+------------+------------+
+| Richard Goodhope |       2015 |      59.95 |
+| Where Hope Dies  |       2005 |      25.49 |
++------------------+------------+------------+
+2 rows in set (0.001 sec)
+
+11.
+MariaDB [movieco]> SELECT MOVIE_TITLE,MOVIE_YEAR,MOVIE_GENRE FROM MOVIE WHERE MOVIE_GENRE = 'ACTION';
++--------------------------+------------+-------------+
+| MOVIE_TITLE              | MOVIE_YEAR | MOVIE_GENRE |
++--------------------------+------------+-------------+
+| Smokey Mountain Wildlife |       2011 | ACTION      |
+| Time to Burn             |       2013 | ACTION      |
++--------------------------+------------+-------------+
+2 rows in set (0.001 sec)
+
+12.
+MariaDB [movieco]> SELECT MOVIE_NUM,MOVIE_TITLE,MOVIE_COST FROM MOVIE WHERE MOVIE_COST > 40;
++-----------+--------------------------+------------+
+| MOVIE_NUM | MOVIE_TITLE              | MOVIE_COST |
++-----------+--------------------------+------------+
+|      1235 | Smokey Mountain Wildlife |      59.95 |
+|      1236 | Richard Goodhope         |      59.95 |
+|      1238 | Constant Companion       |      89.95 |
+|      1245 | Time to Burn             |      45.49 |
+|      1246 | What He Doesn't Know     |      58.29 |
++-----------+--------------------------+------------+
+5 rows in set (0.001 sec)
+
+
+13.
+MariaDB [movieco]> SELECT MOVIE_NUM,MOVIE_TITLE,MOVIE_COST,MOVIE_GENRE FROM  MOVIE  WHERE MOVIE_GENRE IN ('ACTION','COMEDY') AND MOVIE_COST < 50 ORDER BY MOVIE_GENRE ASC;
++-----------+---------------+------------+-------------+
+| MOVIE_NUM | MOVIE_TITLE   | MOVIE_COST | MOVIE_GENRE |
++-----------+---------------+------------+-------------+
+|      1245 | Time to Burn  |      45.49 | ACTION      |
+|      1237 | Beatnik Fever |      29.95 | COMEDY      |
++-----------+---------------+------------+-------------+
+2 rows in set (0.005 sec)
+
+14.
+
+MariaDB [movieco]> SELECT MEM_NUM,MEM_FNAME,MEM_LNAME,MEM_STREET,MEM_STATE,MEM_BALANCE FROM MEMBERSHIP WHERE MEM_STATE = 'TN' AND  MEM_BALANCE <5 AND MEM_STREET LIKE '%Avenue';
++---------+-----------+-----------+-----------------------+-----------+-------------+
+| MEM_NUM | MEM_FNAME | MEM_LNAME | MEM_STREET            | MEM_STATE | MEM_BALANCE |
++---------+-----------+-----------+-----------------------+-----------+-------------+
+|     104 | Jamal     | Melendez  | 788 East 145th Avenue | TN        |           0 |
+|     112 | Luis      | Trujillo  | 7267 Melvin Avenue    | TN        |           3 |
++---------+-----------+-----------+-----------------------+-----------+-------------+
+2 rows in set (0.003 sec)
+
+15.
+
+MariaDB [movieco]> SELECT MOVIE_GENRE, COUNT(*) AS "Number of Movies" FROM MOVIE GROUP BY MOVIE_GENRE;
++-------------+------------------+
+| MOVIE_GENRE | Number of Movies |
++-------------+------------------+
+| ACTION      |                2 |
+| COMEDY      |                2 |
+| DRAMA       |                3 |
+| FAMILY      |                1 |
++-------------+------------------+
+4 rows in set (0.027 sec)
+
+16.
+
+MariaDB [movieco]> SELECT ROUND(AVG(MOVIE_COST),4) AS "Average Movie Cost" FROM MOVIE;
++--------------------+
+| Average Movie Cost |
++--------------------+
+|            51.1275 |
++--------------------+
+1 row in set (0.001 sec)
+
+17.
+MariaDB [movieco]> SELECT MOVIE_GENRE, ROUND(AVG(MOVIE_COST),2) AS "Average Cost" FROM MOVIE GROUP BY MOVIE_GENRE;
++-------------+--------------+
+| MOVIE_GENRE | Average Cost |
++-------------+--------------+
+| ACTION      |        52.72 |
+| COMEDY      |        44.12 |
+| DRAMA       |        58.46 |
+| FAMILY      |        39.95 |
++-------------+--------------+
+4 rows in set (0.027 sec)
+
+18.
+MariaDB [movieco]> SELECT MOVIE_TITLE,MOVIE_GENRE,PRICE_DESCRIPTION,CAST(PRICE_RENTFEE AS DOUBLE) AS PRICE_RENTFEE FROM MOVIE INNER JOIN PRICE ON MOVIE.PRICE_CODE=PRICE.PRICE_CODE WHERE PRICE_RENTFEE IS NOT NULL;
++----------------------------+-------------+-------------------+---------------+
+| MOVIE_TITLE                | MOVIE_GENRE | PRICE_DESCRIPTION | PRICE_RENTFEE |
++----------------------------+-------------+-------------------+---------------+
+| The Cesar Family Christmas | FAMILY      | New Release       |             4 |
+| Smokey Mountain Wildlife   | ACTION      | Discount          |             2 |
+| Richard Goodhope           | DRAMA       | New Release       |             4 |
+| Beatnik Fever              | COMEDY      | New Release       |             4 |
+| Where Hope Dies            | DRAMA       | Discount          |             2 |
+| Time to Burn               | ACTION      | Discount          |             2 |
+| What He Doesn't Know       | COMEDY      | Standard          |           2.5 |
++----------------------------+-------------+-------------------+---------------+
+7 rows in set (0.002 sec)
+
+19.
+
+MariaDB [movieco]> SELECT MOVIE_GENRE, CAST(AVG(PRICE_RENTFEE) AS DOUBLE) AS "Average Rental Fee"  FROM MOVIE INNER JOIN PRICE ON MOVIE.PRICE_CODE=PRICE.PRICE_CODE WHERE PRICE_RENTFEE IS NOT NULL GROUP BY MOVIE_GENRE;
++-------------+--------------------+
+| MOVIE_GENRE | Average Rental Fee |
++-------------+--------------------+
+| ACTION      |                  2 |
+| COMEDY      |               3.25 |
+| DRAMA       |                  3 |
+| FAMILY      |                  4 |
++-------------+--------------------+
+4 rows in set (0.028 sec)
+
+
+20.
+MariaDB [movieco]> SELECT MOVIE_TITLE, ROUND(MOVIE_COST/PRICE_RENTFEE,2) AS "Breakeven Rentals" FROM MOVIE INNER JOIN PRICE ON MOVIE.PRICE_CODE=PRICE.PRICE_CODE WHERE PRICE_RENTFEE>0 AND MOVIE_COST IS NOT NULL;
++----------------------------+-------------------+
+| MOVIE_TITLE                | Breakeven Rentals |
++----------------------------+-------------------+
+| The Cesar Family Christmas |              9.99 |
+| Smokey Mountain Wildlife   |             29.98 |
+| Richard Goodhope           |             14.99 |
+| Beatnik Fever              |              7.49 |
+| Where Hope Dies            |             12.75 |
+| Time to Burn               |             22.75 |
+| What He Doesn't Know       |             23.32 |
++----------------------------+-------------------+
+7 rows in set (0.029 sec)
+
+21.
+MariaDB [movieco]> SELECT MOVIE_TITLE,MOVIE_YEAR FROM MOVIE INNER JOIN PRICE ON MOVIE.PRICE_CODE = PRICE.PRICE_CODE;
++----------------------------+------------+
+| MOVIE_TITLE                | MOVIE_YEAR |
++----------------------------+------------+
+| The Cesar Family Christmas |       2014 |
+| Smokey Mountain Wildlife   |       2011 |
+| Richard Goodhope           |       2015 |
+| Beatnik Fever              |       2014 |
+| Where Hope Dies            |       2005 |
+| Time to Burn               |       2013 |
+| What He Doesn't Know       |       2013 |
++----------------------------+------------+
+7 rows in set (0.027 sec)
+
+22.
+MariaDB [movieco]> SELECT MOVIE_TITLE,MOVIE_GENRE,MOVIE_COST FROM MOVIE WHERE MOVIE_COST BETWEEN 44.99 AND 49.99;
++--------------+-------------+------------+
+| MOVIE_TITLE  | MOVIE_GENRE | MOVIE_COST |
++--------------+-------------+------------+
+| Time to Burn | ACTION      |      45.49 |
++--------------+-------------+------------+
+1 row in set (0.026 sec)
+
+23.
+MariaDB [movieco]> SELECT MOVIE_TITLE,PRICE_DESCRIPTION,CAST(PRICE_RENTFEE AS DOUBLE) AS PRICE_RENTFEE, MOVIE_GENRE FROM MOVIE INNER JOIN PRICE ON MOVIE.PRICE_CODE = PRICE.PRICE_CODE WHERE MOVIE_GENRE = 'FAMILY' OR MOVIE_GENRE='COMEDY' OR MOVIE_GENRE ='DRAMA';
++----------------------------+-------------------+---------------+-------------+
+| MOVIE_TITLE                | PRICE_DESCRIPTION | PRICE_RENTFEE | MOVIE_GENRE |
++----------------------------+-------------------+---------------+-------------+
+| The Cesar Family Christmas | New Release       |             4 | FAMILY      |
+| Richard Goodhope           | New Release       |             4 | DRAMA       |
+| Beatnik Fever              | New Release       |             4 | COMEDY      |
+| Where Hope Dies            | Discount          |             2 | DRAMA       |
+| What He Doesn't Know       | Standard          |           2.5 | COMEDY      |
++----------------------------+-------------------+---------------+-------------+
+
+24.
+MariaDB [movieco]> SELECT DISTINCT MEMBERSHIP.MEM_NUM,MEM_FNAME,MEM_LNAME,MEM_BALANCE FROM MEMBERSHIP INNER JOIN RENTAL ON MEMBERSHIP.MEM_NUM = RENTAL.MEM_NUM;
++---------+-----------+-----------+-------------+
+| MEM_NUM | MEM_FNAME | MEM_LNAME | MEM_BALANCE |
++---------+-----------+-----------+-------------+
+|     102 | Tami      | Dawson    |          11 |
+|     103 | Curt      | Knight    |           6 |
+|     104 | Jamal     | Melendez  |           0 |
+|     105 | Iva       | Mcclain   |          15 |
+|     107 | Rosario   | Elliott   |           5 |
+|     110 | Lewis     | Rosales   |           0 |
+|     111 | Stacy     | Mann      |           8 |
++---------+-----------+-----------+-------------+
+7 rows in set (0.027 sec)
+
+25.
+
+MariaDB [movieco]> SELECT
+    ->     MIN(MEM_BALANCE) AS MINIMUM_BALANCE,
+    ->     MAX(MEM_BALANCE) AS MAXIMUM_BALANCE,
+    ->     ROUND(AVG(MEM_BALANCE), 2) AS AVERAGE_BALANCE
+    -> FROM
+    ->     MEMBERSHIP
+    -> WHERE
+    ->     MEM_NUM IN (SELECT DISTINCT MEM_NUM FROM RENTAL);
++-----------------+-----------------+-----------------+
+| MINIMUM_BALANCE | MAXIMUM_BALANCE | AVERAGE_BALANCE |
++-----------------+-----------------+-----------------+
+|               0 |              15 |            6.43 |
++-----------------+-----------------+-----------------+
+1 row in set (0.003 sec)
+
+26.
+MariaDB [movieco]> SELECT RENTAL.RENT_NUM,UPPER(DATE_FORMAT(RENT_DATE, '%d-%b-%Y')) AS RENT_DATE,VIDEO.VID_NUM,MOVIE_TITLE,UPPER(DATE_FORMAT(DETAIL_DUEDATE, '%d-%b-%Y')) AS DETAIL_DUEDATE,UPPER(DATE_FORMAT(DETAIL_RETURNDATE, '%d-%b-%Y')) AS DETAIL_RETURNDATE FROM RENTAL INNER JOIN DETAILRENTAL ON RENTAL.RENT_NUM=DETAILRENTAL.RENT_NUM INNER JOIN VIDEO ON DETAILRENTAL.VID_NUM=VIDEO.VID_NUM INNER JOIN MOVIE ON VIDEO.MOVIE_NUM=MOVIE.MOVIE_NUM WHERE DETAIL_RETURNDATE > DETAIL_DUEDATE ORDER BY RENTAL.RENT_NUM, MOVIE_TITLE;
++----------+-------------+---------+----------------------------+----------------+-------------------+
+| RENT_NUM | RENT_DATE   | VID_NUM | MOVIE_TITLE                | DETAIL_DUEDATE | DETAIL_RETURNDATE |
++----------+-------------+---------+----------------------------+----------------+-------------------+
+|     1003 | 02-MAR-2016 |   54325 | The Cesar Family Christmas | 04-MAR-2016    | 09-MAR-2016       |
+|     1003 | 02-MAR-2016 |   61369 | What He Doesn't Know       | 06-MAR-2016    | 09-MAR-2016       |
+|     1003 | 02-MAR-2016 |   61388 | Where Hope Dies            | 06-MAR-2016    | 09-MAR-2016       |
+|     1004 | 02-MAR-2016 |   44392 | Beatnik Fever              | 05-MAR-2016    | 07-MAR-2016       |
+|     1004 | 02-MAR-2016 |   34367 | Richard Goodhope           | 05-MAR-2016    | 07-MAR-2016       |
++----------+-------------+---------+----------------------------+----------------+-------------------+
+5 rows in set (0.003 sec)
+
+27.
+MariaDB [movieco]> SELECT RENTAL.RENT_NUM,UPPER(DATE_FORMAT(RENT_DATE, '%d-%b-%Y')) AS RENT_DATE,MOVIE_TITLE,CAST(DETAIL_FEE AS DOUBLE) AS DETAIL_FEE FROM RENTAL INNER JOIN DETAILRENTAL ON RENTAL.RENT_NUM=DETAILRENTAL.RENT_NUM INNER JOIN VIDEO ON DETAILRENTAL.VID_NUM=VIDEO.VID_NUM INNER JOIN MOVIE ON VIDEO.MOVIE_NUM=MOVIE.MOVIE_NUM WHERE DETAIL_RETURNDATE<=DETAIL_DUEDATE;
++----------+-------------+--------------------------+------------+
+| RENT_NUM | RENT_DATE   | MOVIE_TITLE              | DETAIL_FEE |
++----------+-------------+--------------------------+------------+
+|     1001 | 01-MAR-2016 | Smokey Mountain Wildlife |          2 |
+|     1001 | 01-MAR-2016 | Richard Goodhope         |        3.5 |
+|     1001 | 01-MAR-2016 | Time to Burn             |          2 |
+|     1002 | 01-MAR-2016 | Beatnik Fever            |        3.5 |
+|     1004 | 02-MAR-2016 | Smokey Mountain Wildlife |          2 |
+|     1005 | 02-MAR-2016 | Smokey Mountain Wildlife |          2 |
+|     1005 | 02-MAR-2016 | Beatnik Fever            |        3.5 |
+|     1006 | 02-MAR-2016 | Richard Goodhope         |        3.5 |
+|     1008 | 03-MAR-2016 | Richard Goodhope         |        3.5 |
++----------+-------------+--------------------------+------------+
+9 rows in set (0.002 sec)
+
+28.
+MariaDB [movieco]> SELECT MOVIE_NUM,MOVIE_GENRE,ROUND(AVG(MOVIE_COST) OVER(PARTITION BY MOVIE_GENRE),2) AS "Average Cost",MOVIE_COST,CONCAT(ROUND(((MOVIE_COST - AVG(MOVIE_COST) OVER(PARTITION BY MOVIE_GENRE))/AVG(MOVIE_COST) OVER(PARTITION BY MOVIE_GENRE) * 100),2),'%') AS "Percent Difference" FROM MOVIE;
++-----------+-------------+--------------+------------+--------------------+
+| MOVIE_NUM | MOVIE_GENRE | Average Cost | MOVIE_COST | Percent Difference |
++-----------+-------------+--------------+------------+--------------------+
+|      1245 | ACTION      |        52.72 |      45.49 | -13.71%            |
+|      1235 | ACTION      |        52.72 |      59.95 | 13.71%             |
+|      1237 | COMEDY      |        44.12 |      29.95 | -32.12%            |
+|      1246 | COMEDY      |        44.12 |      58.29 | 32.12%             |
+|      1239 | DRAMA       |        58.46 |      25.49 | -56.40%            |
+|      1236 | DRAMA       |        58.46 |      59.95 | 2.54%              |
+|      1238 | DRAMA       |        58.46 |      89.95 | 53.86%             |
+|      1234 | FAMILY      |        39.95 |      39.95 | 0.00%              |
++-----------+-------------+--------------+------------+--------------------+
+8 rows in set (0.002 sec)
+
